@@ -1,0 +1,833 @@
+{
+  "name": "Formation Agent IA - 2. Evaluation RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "RAG v2 · Ajouter un document",
+        "formDescription": "Un document par envoi, avec ses métadonnées. Les fichiers HTML sont convertis en Markdown avant indexation.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Document",
+              "fieldType": "file",
+              "fieldName": "data",
+              "multipleFiles": false,
+              "acceptFileTypes": ".pdf,.docx,.txt,.md,.csv,.json,.html",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Statut",
+              "fieldType": "dropdown",
+              "fieldName": "statut",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "en vigueur"
+                  },
+                  {
+                    "option": "archivé"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Date du document",
+              "fieldType": "date",
+              "fieldName": "date_document",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Titre / référence",
+              "fieldName": "titre",
+              "placeholder": "ex. Règlement Prime Nova Isolation 2026"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Indexer"
+        }
+      },
+      "id": "da3f9e77-32e0-415a-86ec-8757da770989",
+      "name": "Upload document",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        208
+      ],
+      "webhookId": "096b0abd-6ccd-4e39-9b5e-5d818b1481ab"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "is-html",
+              "leftValue": "={{ $binary.data.fileExtension }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "html"
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "47e617fb-64e3-438b-bc9a-009e329349b0",
+      "name": "Is HTML?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "html",
+        "options": {}
+      },
+      "id": "35817cdb-b932-418b-a55e-d7dde7810ec6",
+      "name": "Extract HTML text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.html }}",
+        "destinationKey": "markdown",
+        "options": {
+          "ignore": "script,style,nav,footer,header,noscript,iframe,form",
+          "maxConsecutiveNewlines": 2
+        }
+      },
+      "id": "d17cf345-c369-466a-a68f-371a33f5e5e6",
+      "name": "HTML to Markdown",
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        896,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "markdown",
+        "options": {
+          "fileName": "={{ $('Upload document').item.binary.data.fileName.replace('.html', '.md') }}"
+        }
+      },
+      "id": "917a2d63-2d54-4e5d-80a6-5a5f54e95061",
+      "name": "Markdown to file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ialab_rag_v2"
+        }
+      },
+      "id": "074427a3-fc58-4bae-9f69-4376b0fc8420",
+      "name": "Insert into vector store v2",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ada8529e-5f96-40fc-981c-049151e39fe5",
+      "name": "Mistral Embeddings (ingest)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        480
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fichier",
+                "value": "={{ $('Upload document').item.binary.data.fileName }}"
+              },
+              {
+                "name": "titre",
+                "value": "={{ $('Upload document').item.json.titre }}"
+              },
+              {
+                "name": "statut",
+                "value": "={{ $('Upload document').item.json.statut }}"
+              },
+              {
+                "name": "date_document",
+                "value": "={{ $('Upload document').item.json.date_document }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b7d2f9e9-7103-44c3-9a17-37be8a8c168d",
+      "name": "Load + metadata",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1424,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 150,
+        "options": {
+          "splitCode": "markdown"
+        }
+      },
+      "id": "70270bba-9d65-4fe2-a052-477356cf7afc",
+      "name": "Chunker (structure-aware)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        640
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a266ff7f-f4d4-4674-bb92-e82e0e86b636",
+      "name": "Run on golden dataset",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        896
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UbPbyhvFMXC9GcsH",
+          "cachedResultName": "rag_golden_dataset"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "question",
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "question_id",
+        "orderByDirection": "ASC"
+      },
+      "id": "b47626c8-1daa-4533-80de-c89fcfc737ba",
+      "name": "Get golden questions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        896
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "rid",
+              "name": "row_id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "q",
+              "name": "question",
+              "value": "={{ $json.question }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40553c7f-b9cb-49c8-9cb3-1f6a04bebf39",
+      "name": "Normalize question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question : {{ $json.question }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Tu réécris une question pour une recherche documentaire.\n- Si la question contient un sigle ou une abréviation, développe-le en gardant aussi le sigle (ex. PNI → Prime Nova Isolation). Sinon, n'ajoute aucun sigle.\n- Ajoute 2 à 3 synonymes des termes clés de la question, sans introduire de nouveau sujet.\n- Conserve tels quels les codes, numéros et références.\nRéponds uniquement par la question réécrite, sur une ligne, sans commentaire."
+            }
+          ]
+        },
+        "batching": {
+          "batchSize": 1
+        }
+      },
+      "id": "098bc25c-4a79-4601-98ce-107642c2cf49",
+      "name": "Query expansion",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1056,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "model": "mistral-small-latest",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "9bfb4f6f-7d3c-4b7d-931f-e405fad9a55f",
+      "name": "Mistral (rewrite)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1216
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question de l'utilisateur : {{ $('Normalize question').item.json.question }}\nRequête de recherche suggérée : {{ $json.text }}",
+        "options": {
+          "systemMessage": "Tu es un assistant documentaire. Tu réponds uniquement à partir des passages renvoyés par l'outil knowledge_base.\n\nMéthode :\n1. Appelle knowledge_base avec la requête de recherche suggérée. Si les passages ne suffisent pas, rappelle-le une fois avec une autre formulation (sigle seul, ou terme exact).\n2. Règles de réponse :\n   - Réponds uniquement à partir des passages. N'invente rien.\n   - Cite tes sources entre crochets : [fichier ou titre, date].\n   - Si deux passages se contredisent, privilégie le statut « en vigueur » puis la date_document la plus récente, et signale l'écart.\n   - Si aucun passage ne répond, dis-le clairement : « Je ne trouve pas cette information dans les documents. »\n3. Réponds dans la langue de la question, de façon concise.",
+          "maxIterations": 5,
+          "enableStreaming": false
+        }
+      },
+      "id": "cd6fbe09-da75-4e35-a67a-6244c01784ee",
+      "name": "RAG Agent v2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1360,
+        1024
+      ]
+    },
+    {
+      "parameters": {
+        "model": "mistral-small-latest",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "2c6168ce-c463-4911-90b8-5c80091755d8",
+      "name": "Mistral Chat (T=0)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        1216
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Recherche sémantique dans les documents indexés. Renvoie des passages avec leurs métadonnées (fichier, titre, statut, date_document). À appeler avant toute réponse.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ialab_rag_v2"
+        },
+        "topK": 8
+      },
+      "id": "ec41fb72-80a8-4c52-803f-4e34abd388bc",
+      "name": "knowledge_base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        1216
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "7b38e01e-b9f5-43c1-a00c-411a298ece42",
+      "name": "Mistral Embeddings (query)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        1408
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "UbPbyhvFMXC9GcsH",
+          "cachedResultName": "rag_golden_dataset"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyValue": "={{ $('Normalize question').item.json.row_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "generated_answer": "={{ $json.output }}",
+            "generated_at": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "question_id",
+              "displayName": "question_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "question",
+              "displayName": "question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reponse_attendue",
+              "displayName": "reponse_attendue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sources",
+              "displayName": "sources",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "elements_cles",
+              "displayName": "elements_cles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "comportement_attendu",
+              "displayName": "comportement_attendu",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "generated_answer",
+              "displayName": "generated_answer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "generated_at",
+              "displayName": "generated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "difficulte",
+              "displayName": "difficulte",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "requete_sql",
+              "displayName": "requete_sql",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "c7abdc5d-3506-4fe3-83d1-9335f09f0b9b",
+      "name": "Save generated answer",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1664,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9dddabf5-4450-4ca6-bd91-1d7c4fbe930b",
+      "name": "Loop questions",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        688,
+        896
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Upload document": {
+      "main": [
+        [
+          {
+            "node": "Is HTML?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is HTML?": {
+      "main": [
+        [
+          {
+            "node": "Extract HTML text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract HTML text": {
+      "main": [
+        [
+          {
+            "node": "HTML to Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML to Markdown": {
+      "main": [
+        [
+          {
+            "node": "Markdown to file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown to file": {
+      "main": [
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Embeddings (ingest)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load + metadata": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunker (structure-aware)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Load + metadata",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run on golden dataset": {
+      "main": [
+        [
+          {
+            "node": "Get golden questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get golden questions": {
+      "main": [
+        [
+          {
+            "node": "Loop questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize question": {
+      "main": [
+        [
+          {
+            "node": "Query expansion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query expansion": {
+      "main": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral (rewrite)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Query expansion",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Agent v2": {
+      "main": [
+        [
+          {
+            "node": "Save generated answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Chat (T=0)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Embeddings (query)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "knowledge_base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save generated answer": {
+      "main": [
+        [
+          {
+            "node": "Loop questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop questions": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Normalize question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "270c9e0c-499d-48cc-80aa-3e488e96891f",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "6a02c722c89b3ce92f820b27c2598832223eee7b2f064bc4c03f72533f6d0259"
+  },
+  "nodeGroups": [],
+  "id": "6xOeS461Fe2iKMEd",
+  "tags": []
+}
