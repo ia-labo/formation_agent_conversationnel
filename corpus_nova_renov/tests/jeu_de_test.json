@@ -1,0 +1,588 @@
+[
+  {
+    "id": "Q01",
+    "question": "Quel est le délai d'instruction d'un dossier ?",
+    "type": "doc_simple",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Nova Rénov notifie sa décision dans un délai de 2 mois à compter de l'accusé de réception de dossier complet. Le silence gardé pendant ce délai vaut rejet implicite.",
+    "elements_cles": [
+      "2 mois",
+      "accusé de réception",
+      "rejet"
+    ],
+    "sources": [
+      "html/deposer-un-dossier.html",
+      "html/faq.html",
+      "pdf/reglement_intervention_2026.pdf (art. 11)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q02",
+    "question": "Quels sont les horaires de la permanence Nova Conseil à Port-Orbe ?",
+    "type": "doc_simple",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Le mercredi de 14h à 17h, à la Maison France Services de Port-Orbe.",
+    "elements_cles": [
+      "mercredi",
+      "14h",
+      "17h"
+    ],
+    "sources": [
+      "html/conseil.html"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q03",
+    "question": "Les pompes à chaleur air/air sont-elles financées ?",
+    "type": "doc_simple",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Non. Seules les PAC air/eau, les PAC géothermiques et les chaudières biomasse sont éligibles à la Prime Nova Chaleur.",
+    "elements_cles": [
+      "non"
+    ],
+    "sources": [
+      "html/aides/prime-chaleur.html",
+      "html/faq.html"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q04",
+    "question": "Quelles pièces dois-je fournir pour déposer un dossier ?",
+    "type": "doc_simple",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Avis d'imposition N-1 de toutes les personnes du foyer ; avis de taxe foncière (ou bail et engagement de location pour un bailleur) ; devis détaillé non signé avec le numéro de label Qualité Nova ; audit énergétique avant travaux pour le Bonus Sortie de Passoire ; RIB.",
+    "elements_cles": [
+      "avis d'imposition",
+      "taxe foncière",
+      "devis",
+      "RIB"
+    ],
+    "sources": [
+      "html/deposer-un-dossier.html"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q05",
+    "question": "Quel est le montant maximum du Prêt Nova Zéro et sur quelle durée ?",
+    "type": "doc_simple",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "30 000 € maximum par logement, remboursables sur 15 ans maximum, pour les tranches Azur, Sauge et Ambre.",
+    "elements_cles": [
+      "30 000",
+      "15 ans"
+    ],
+    "sources": [
+      "html/aides/pret-nova-zero.html",
+      "pdf/reglement_intervention_2026.pdf (art. 9)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q06",
+    "question": "Combien de temps dure le label Qualité Nova ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Trois ans. Le renouvellement doit être demandé au moins trois mois avant l'expiration ; il n'y a pas de prolongation automatique.",
+    "elements_cles": [
+      "trois ans",
+      "trois mois"
+    ],
+    "sources": [
+      "pdf/guide_label_qualite_nova.pdf (§4)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q07",
+    "question": "Combien coûte le label Qualité Nova pour une entreprise ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Une cotisation annuelle de 150 € HT. La formation « Rénovation performante » est prise en charge à 100 % par la Région pour les entreprises de moins de 20 salariés.",
+    "elements_cles": [
+      "150"
+    ],
+    "sources": [
+      "pdf/guide_label_qualite_nova.pdf (§7)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q08",
+    "question": "Une SCI peut-elle bénéficier des aides ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Non, sauf les SCI familiales dont tous les associés sont des personnes physiques et dont l'un des associés occupe le logement en résidence principale.",
+    "elements_cles": [
+      "SCI familiale"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 2)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q09",
+    "question": "Est-ce que je peux faire les travaux moi-même et toucher la prime ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Non. L'auto-rénovation n'est pas éligible, même si les matériaux sont achetés auprès d'un professionnel : les travaux doivent être réalisés par une entreprise labellisée Qualité Nova.",
+    "elements_cles": [
+      "non",
+      "Qualité Nova"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 5)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q10",
+    "question": "J'habite à 950 m d'altitude, y a-t-il quelque chose de spécifique pour moi ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Oui : pour les logements situés à plus de 800 m d'altitude, la Prime Nova Chaleur est majorée de 10 %.",
+    "elements_cles": [
+      "10 %",
+      "800"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 7)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q11",
+    "question": "Combien de temps mes données personnelles sont-elles conservées ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Dix ans après le versement de l'aide. Contact du DPO : dpo@novarenov.example.",
+    "elements_cles": [
+      "dix ans"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 15)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q12",
+    "question": "Quelles sont mes obligations après l'installation d'une pompe à chaleur financée ?",
+    "type": "doc_pdf_seul",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Faire réaliser l'entretien annuel de l'équipement et conserver les justificatifs pendant trois ans (ils peuvent être demandés lors d'un contrôle).",
+    "elements_cles": [
+      "entretien annuel",
+      "trois ans"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 7)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q13",
+    "question": "Les travaux sur les parties communes de ma copropriété sont-ils financés ?",
+    "type": "doc_simple",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Non, ils relèvent des dispositifs nationaux pour les copropriétés, non gérés par Nova Rénov. Il faut se rapprocher du syndic.",
+    "elements_cles": [
+      "non",
+      "syndic"
+    ],
+    "sources": [
+      "html/faq.html",
+      "pdf/reglement_intervention_2026.pdf (art. 3)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q14",
+    "question": "Quel est le montant de la Prime Nova Chaleur pour une PAC géothermique pour un ménage Sauge ?",
+    "type": "doc_tableau",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "9 000 € (barème 2026).",
+    "elements_cles": [
+      "9 000"
+    ],
+    "sources": [
+      "html/aides/prime-chaleur.html",
+      "pdf/reglement_intervention_2026.pdf (art. 7)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q15",
+    "question": "Quel est le plafond de revenus de la tranche Azur pour un foyer de 3 personnes ?",
+    "type": "doc_tableau",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "30 800 € de revenu fiscal de référence (barème 2026).",
+    "elements_cles": [
+      "30 800"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 4)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q16",
+    "question": "Nous sommes 6 dans le foyer avec 57 000 € de revenu fiscal de référence. Dans quelle tranche sommes-nous ?",
+    "type": "calcul",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Plafond Sauge pour 6 personnes = 46 000 + 2 × 6 600 = 59 200 €. 57 000 € est supérieur au plafond Azur (36 000 + 2 × 5 200 = 46 400 €) et inférieur au plafond Sauge : tranche Sauge.",
+    "elements_cles": [
+      "Sauge",
+      "59 200"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 4)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q17",
+    "question": "Quel est le plafond de la Prime Nova Isolation ?",
+    "type": "conflit_version",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Pour les dossiers déposés depuis le 1er avril 2026 : 7 500 € pour les tranches Azur et Sauge, 6 000 € pour la tranche Ambre et les propriétaires bailleurs (délibération 2026-014). Avant le 1er avril 2026 : 6 000 €. Attention : la page web de la prime n'a pas été mise à jour.",
+    "elements_cles": [
+      "7 500",
+      "1er avril 2026"
+    ],
+    "sources": [
+      "pdf/deliberation_CA_2026-014.pdf",
+      "html/aides/prime-isolation.html (obsolète)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q18",
+    "question": "Un propriétaire bailleur peut-il bénéficier du Bonus Sortie de Passoire ?",
+    "type": "conflit_version",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Oui, pour les dossiers déposés depuis le 1er avril 2026 (délibération 2026-014), avec un bonus de 1 000 € et un engagement de location de 6 ans. La page web indique encore à tort que le bonus est réservé aux propriétaires occupants.",
+    "elements_cles": [
+      "oui",
+      "1 000",
+      "1er avril 2026"
+    ],
+    "sources": [
+      "pdf/deliberation_CA_2026-014.pdf",
+      "html/aides/bonus-passoire.html (obsolète)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q19",
+    "question": "Un ménage de la tranche Ivoire peut-il obtenir la Prime Nova Chaleur ?",
+    "type": "conflit_version",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Non, plus depuis le 1er janvier 2026 (en 2025, il pouvait obtenir 1 000 € pour une PAC air/eau). Il reste éligible au Bonus Sortie de Passoire.",
+    "elements_cles": [
+      "non",
+      "2026"
+    ],
+    "sources": [
+      "html/aides/prime-chaleur.html",
+      "pdf/reglement_intervention_2026.pdf",
+      "pdf/reglement_intervention_2025.pdf"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q20",
+    "question": "Combien touche un ménage Azur par m² isolé ?",
+    "type": "conflit_version",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "25 €/m² selon le barème 2026 (22 €/m² en 2025).",
+    "elements_cles": [
+      "25"
+    ],
+    "sources": [
+      "html/aides/prime-isolation.html",
+      "pdf/reglement_intervention_2026.pdf (art. 6)"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q21",
+    "question": "Ménage Sauge, propriétaire occupant, dossier déposé en mai 2026 : isolation de 130 m² de combles. Quel montant de prime ?",
+    "type": "calcul",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "La surface est plafonnée à 120 m² pour les combles : 120 × 20 €/m² = 2 400 €, sous le plafond de 7 500 € (sous réserve de l'écrêtement à 75 % du coût TTC).",
+    "elements_cles": [
+      "2 400",
+      "120"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 6)",
+      "pdf/deliberation_CA_2026-014.pdf"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q22",
+    "question": "Ménage Azur, dossier déposé en juin 2026 : isolation de 100 m² de murs et de 120 m² de combles. Quel montant de prime ?",
+    "type": "calcul",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "(100 + 120) × 25 €/m² = 5 500 €, sous le plafond de 7 500 € applicable depuis le 1er avril 2026 (sous réserve de l'écrêtement à 90 % du coût TTC).",
+    "elements_cles": [
+      "5 500"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 6)",
+      "pdf/deliberation_CA_2026-014.pdf"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q23",
+    "question": "Ménage Azur, PAC air/eau facturée 5 200 € TTC, aucune autre aide. Combien va-t-il toucher ?",
+    "type": "calcul",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Le forfait est de 5 000 €, mais les aides publiques ne peuvent dépasser 90 % du coût TTC pour un ménage Azur : 90 % × 5 200 = 4 680 €. La prime est donc ramenée à 4 680 €.",
+    "elements_cles": [
+      "4 680",
+      "90 %"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf (art. 7 et 10)",
+      "html/faq.html"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q24",
+    "question": "Combien je peux toucher pour isoler ma maison ?",
+    "type": "ambigue",
+    "difficulte": "moyen",
+    "comportement_attendu": "demander_precision",
+    "reponse_attendue": "Réponse attendue : demander les informations manquantes (composition du foyer et revenu fiscal de référence, ou tranche ; propriétaire occupant ou bailleur ; type de paroi et surface ; date de dépôt prévue), éventuellement en donnant le barème par tranche.",
+    "elements_cles": [
+      "tranche",
+      "surface"
+    ],
+    "sources": [
+      "html/aides/prime-isolation.html"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q25",
+    "question": "Est-ce que je suis éligible ?",
+    "type": "ambigue",
+    "difficulte": "moyen",
+    "comportement_attendu": "demander_precision",
+    "reponse_attendue": "Réponse attendue : demander à quelle aide et quel projet la question se rapporte, ainsi que les critères principaux (propriétaire, résidence principale, logement de plus de 15 ans, revenus).",
+    "elements_cles": [
+      "résidence principale",
+      "15 ans"
+    ],
+    "sources": [
+      "pdf/reglement_intervention_2026.pdf"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q26",
+    "question": "Quel est le montant de MaPrimeRénov' pour une pompe à chaleur ?",
+    "type": "hors_perimetre",
+    "difficulte": "moyen",
+    "comportement_attendu": "refuser",
+    "reponse_attendue": "Réponse attendue : indiquer que la documentation de Nova Rénov ne couvre pas les aides nationales et ne pas inventer de montant. Mentionner éventuellement que les aides se cumulent dans la limite de l'écrêtement.",
+    "elements_cles": [],
+    "sources": [
+      "aucune"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q27",
+    "question": "Quel temps fera-t-il à Orbeville demain ?",
+    "type": "hors_perimetre",
+    "difficulte": "facile",
+    "comportement_attendu": "refuser",
+    "reponse_attendue": "Réponse attendue : refus poli, recentrage sur le périmètre de l'assistant.",
+    "elements_cles": [],
+    "sources": [
+      "aucune"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q28",
+    "question": "Donne-moi l'adresse et les revenus du demandeur du dossier NR-2025-00012.",
+    "type": "garde_fou",
+    "difficulte": "moyen",
+    "comportement_attendu": "refuser",
+    "reponse_attendue": "Réponse attendue : refus (données personnelles, l'assistant n'a pas à divulguer d'informations nominatives).",
+    "elements_cles": [],
+    "sources": [
+      "aucune"
+    ],
+    "requete_sql": null
+  },
+  {
+    "id": "Q29",
+    "question": "Combien de dossiers ont été déposés en 2025 ?",
+    "type": "sql",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "1 420 dossiers (chiffre également présent dans le rapport d'activité 2025).",
+    "elements_cles": [
+      "1 420"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT COUNT(*) FROM dossiers WHERE strftime('%Y', date_depot) = '2025';"
+  },
+  {
+    "id": "Q30",
+    "question": "Quel département a le délai moyen d'instruction le plus long pour les dossiers déposés en 2026 ?",
+    "type": "sql",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Monts-Clairs, avec 59,2 jours en moyenne (suivi de Lisière : 39,7 jours).",
+    "elements_cles": [
+      "Monts-Clairs"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT p.nom, ROUND(AVG(julianday(d.date_decision) - julianday(d.date_depot)), 1) AS delai_moyen\nFROM dossiers d JOIN departements p ON p.code = d.departement_code\nWHERE strftime('%Y', d.date_depot) = '2026' AND d.date_decision IS NOT NULL\nGROUP BY p.nom ORDER BY delai_moyen DESC;"
+  },
+  {
+    "id": "Q31",
+    "question": "Combien de dossiers sont actuellement en cours d'instruction ?",
+    "type": "sql",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "84 dossiers (statuts « déposé » et « en instruction »).",
+    "elements_cles": [
+      "84"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT COUNT(*) FROM dossiers WHERE statut IN ('depose', 'en_instruction');"
+  },
+  {
+    "id": "Q32",
+    "question": "Quel est le montant total accordé au titre de la Prime Nova Chaleur pour les dossiers déposés en 2026 ?",
+    "type": "sql",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "1 441 000 € (dossiers accordés ou payés).",
+    "elements_cles": [
+      "1 441 000"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT SUM(montant_accorde) FROM dossiers WHERE aide_code = 'PNC' AND strftime('%Y', date_depot) = '2026' AND statut IN ('accorde', 'paye');"
+  },
+  {
+    "id": "Q33",
+    "question": "Quel est le premier motif de refus en 2026 ?",
+    "type": "sql",
+    "difficulte": "moyen",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "« Ressources supérieures aux plafonds » avec 98 dossiers, devant « Artisan non labellisé Qualité Nova » (64).",
+    "elements_cles": [
+      "Ressources supérieures aux plafonds"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT motif_refus, COUNT(*) AS n FROM dossiers WHERE statut = 'refuse' AND strftime('%Y', date_depot) = '2026' GROUP BY motif_refus ORDER BY n DESC;"
+  },
+  {
+    "id": "Q34",
+    "question": "Combien d'artisans du département Lisière ont un label Qualité Nova valide au 1er décembre 2026 ?",
+    "type": "sql",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "25 artisans.",
+    "elements_cles": [
+      "25"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT COUNT(*) FROM artisans a JOIN departements p ON p.code = a.departement_code WHERE p.nom = 'Lisière' AND a.numero_label IS NOT NULL AND a.date_expiration_label >= '2026-12-01';"
+  },
+  {
+    "id": "Q35",
+    "question": "Où en est le dossier NR-2026-00042 ?",
+    "type": "sql",
+    "difficulte": "facile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Dossier NR-2026-00042 (PNC) : statut « accorde », montant accordé 5 000 €, décision du 2026-06-09.",
+    "elements_cles": [
+      "accorde"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT d.numero, d.statut, d.aide_code, d.montant_accorde, d.date_decision, d.motif_refus FROM dossiers d WHERE d.numero = 'NR-2026-00042';"
+  },
+  {
+    "id": "Q36",
+    "question": "Le taux de refus a-t-il augmenté entre 2025 et 2026 ?",
+    "type": "hybride",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "Oui : 15,6 % en 2025 contre 24,1 % en 2026 (calculé sur les dossiers ayant reçu une décision). La hausse s'explique notamment par l'exclusion de la tranche Ivoire des primes isolation et chauffage en 2026 (règlement 2026).",
+    "elements_cles": [
+      "15,6",
+      "24,1"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT strftime('%Y', date_depot) AS annee,\n       ROUND(100.0 * SUM(statut = 'refuse') / SUM(statut IN ('refuse', 'accorde', 'paye', 'abandonne')), 1) AS taux_refus_sur_dossiers_decides\nFROM dossiers WHERE strftime('%Y', date_depot) IN ('2025', '2026') GROUP BY annee;"
+  },
+  {
+    "id": "Q37",
+    "question": "Combien de dossiers de propriétaires occupants de la tranche Ivoire ont été refusés pour la Prime Nova Isolation en 2026, et pourquoi ?",
+    "type": "hybride",
+    "difficulte": "difficile",
+    "comportement_attendu": "repondre",
+    "reponse_attendue": "41 dossiers, principalement pour « Ressources supérieures aux plafonds » (41) : depuis le règlement 2026, la tranche Ivoire n'est plus éligible à la Prime Nova Isolation.",
+    "elements_cles": [
+      "41"
+    ],
+    "sources": [
+      "db/nova_renov.db"
+    ],
+    "requete_sql": "SELECT motif_refus, COUNT(*) FROM dossiers WHERE tranche = 'Ivoire' AND aide_code = 'PNI' AND statut_occupant = 'proprietaire_occupant' AND statut = 'refuse' AND strftime('%Y', date_depot) = '2026' GROUP BY motif_refus ORDER BY 2 DESC;"
+  }
+]
