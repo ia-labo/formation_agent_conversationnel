@@ -1,0 +1,20 @@
+# Formation agents conversationnels — piste Python
+# Python 3.11 à 3.13. Versions vérifiées le 28/11/2026.
+openai==3.60.0
+chromadb==1.5.9
+beautifulsoup4==4.15.0
+pypdf==7.2.0
+pdfplumber==0.11.11
+gradio==6.32.0
+rank-bm25==0.2.2
+mcp[cli]==2.3.0
+python-dotenv==1.2.4
+pandas==3.1.1
+requests>=2.32
+jupyterlab==4.6.6
+ipykernel==7.4.0
+
+# Facultatif (bloc 2, reclassement) : installe PyTorch, indisponible sur Mac Intel.
+#   pip install sentence-transformers==6.3.0
+# Facultatif (bloc 4, piste avancée LangGraph) :
+#   pip install langgraph==1.2.24 langchain langchain-openai==1.8.5
