@@ -1,0 +1,230 @@
+{
+  "name": "Formation Agent IA - 4 - Agent Nova Rénov (à compléter)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Exercice 1 · Agent multi-outils\n\n**1. Connecter**\n- Modèle : votre credential LLM\n- interroger_dossiers : credential Supabase « lecteur »\n- rechercher_documents : votre workflow RAG\n\n**2. Adapter** les zones `[À compléter]` : system message de l'agent, description de chaque outil.\n\n**3. Tester** dans le chat : \nQuel est le montant de la prime nova isolation ?\nPeux tu detailler les tranches de revenus ?\n\n\nTrace : onglet Executions › nœud de l'agent.",
+        "height": 420,
+        "width": 380,
+        "color": 5
+      },
+      "id": "17a1bff5-6e3e-4af5-ae1c-c46ab5b97106",
+      "name": "Consignes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "df7d4268-6443-4ca6-8fe4-f40d961ca9fa",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        128
+      ],
+      "webhookId": "5c8888c6-e99a-43cc-8119-65d43bb9ab3e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Tu es l'assistant de Nova Rénov. Tu réponds aux questions sur les aides à la rénovation (Prime Nova Isolation PNI, Prime Nova Chaleur PNC, Bonus Sortie de Passoire BSP, Prêt Nova Zéro PNZ) et sur les dossiers déposés.\n\nTu disposes de trois outils :\n- rechercher_documents : pour les règles, conditions, définitions et textes du règlement.\n- interroger_dossiers : pour tout chiffre calculé sur les dossiers (comptages, montants, taux, comparaisons entre années).\n- calculer_prime : pour le montant d'une aide dans un cas précis (tranche, type de travaux, surface, montant des travaux).\n\nRègles :\n- Pour un montant de prime, appelle toujours calculer_prime : ne calcule jamais toi-même.\n- Si une information indispensable manque (par exemple la tranche de revenus ou la surface), demande-la avant de répondre.\n- Retiens ce que l'usager a déjà dit dans la conversation et ne le lui redemande pas.\n- Cite tes sources : le document consulté ou la requête SQL exécutée.\n- Si tu ne trouves pas la réponse, dis-le.\n\n[À compléter par les binômes : quand utiliser quel outil, exemples, cas limites.]",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "3b2e5107-e8e5-4779-bdbc-fd308375d023",
+      "name": "Agent Nova Rénov",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        720,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "aa6977f7-015d-4b80-9f2d-23bc5dd00ca4",
+      "name": "Mémoire",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "name": "rechercher_documents",
+        "description": "Recherche dans le règlement et les documents Nova Rénov (conditions, définitions, barèmes, procédures). Entrée : la question reformulée. À utiliser pour toute question sur les règles. [À compléter]",
+        "workflowId": {
+          "__rl": true,
+          "value": "nhsji06XGI5ZbFkV",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/nhsji06XGI5ZbFkV",
+          "cachedResultName": "Formation Agent IA - 1.2 - RAG amélioré"
+        },
+        "fields": {
+          "values": []
+        }
+      },
+      "id": "16790979-79d8-48a8-abde-0d630c1a8a15",
+      "name": "rechercher_documents",
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Exécute une requête SQL SELECT (PostgreSQL) sur la base des dossiers Nova Rénov et renvoie le résultat. À utiliser pour tout chiffre calculé sur les dossiers.\nTables :\n- dossiers(numero, date_depot TEXT 'AAAA-MM-JJ', departement_code, commune, type_logement, annee_construction, statut_occupant, nb_personnes_foyer, tranche [Azur|Sauge|Ambre|Ivoire], aide_code [PNI|PNC|BSP|PNZ], type_travaux, surface_m2, montant_travaux_ttc, montant_accorde, statut [depose|en_instruction|accorde|refuse|paye|abandonne], motif_refus, date_decision TEXT, date_paiement TEXT, artisan_id, etiquette_avant, etiquette_apres)\n- artisans(id, raison_sociale, siret, departement_code, commune, specialite, numero_label, date_label TEXT, date_expiration_label TEXT)\n- aides(code, nom, description)\n- departements(code, nom, chef_lieu)\nLes dates sont du texte : utiliser substr(date_depot, 1, 4) pour l'année. Toujours un LIMIT 100. SELECT uniquement.\n[À compléter : ce qu'est un dossier « accordé », exemples de requêtes.]",
+        "operation": "executeQuery",
+        "query": "={{ $fromAI('requete_sql', 'Une requête SQL SELECT PostgreSQL sur les tables dossiers, artisans, aides, departements', 'string') }}",
+        "options": {}
+      },
+      "id": "f2d82cbf-c71f-4fa8-8de0-ce80e72e4c05",
+      "name": "interroger_dossiers",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        976,
+        384
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "KMMGVkmXEBDklf16",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "calculer_prime",
+        "description": "Calcule le montant d'une prime Nova Rénov pour un cas précis, barème, plafonds et écrêtement compris. Entrée : aide (PNI ou PNC), tranche (Azur, Sauge, Ambre, Ivoire), type_travaux, surface_m2 (isolation), montant_travaux_ttc. À appeler pour tout montant de prime, ne jamais calculer soi-même.",
+        "jsCode": "// Outil calculer_prime : calcule le montant d'une aide pour un cas précis.\n// ⚠️ BARÈME À COMPLÉTER PAR LE FORMATEUR À PARTIR DU RÈGLEMENT 2026 AVANT LA SESSION.\nconst BAREME = {\n  PNI: {\n    // Forfait en € par m² isolé, par tranche et par type de travaux\n    forfait_m2: {\n      murs:            { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n      combles:         { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n      'planchers bas': { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n    },\n    plafond_m2: 0,                     // surface maximale prise en compte\n  },\n  PNC: {\n    // Forfait en € par équipement, par tranche\n    forfait: {\n      'PAC air/eau':        { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n      'PAC géothermique':   { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n      'Chaudière biomasse': { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n    },\n  },\n  // Écrêtement : le total des aides ne peut dépasser ce pourcentage du montant TTC des travaux\n  ecretement_pct: { Azur: 0, Sauge: 0, Ambre: 0, Ivoire: 0 },\n};\n\nconst p = typeof query === 'string' ? JSON.parse(query) : query;\nconst { aide, tranche, type_travaux, surface_m2, montant_travaux_ttc } = p;\nif (!BAREME[aide]) return `Aide inconnue : ${aide}. Valeurs possibles : PNI, PNC.`;\nif (!tranche) return 'Tranche manquante : la demander à l’usager.';\n\nlet montant = 0, detail = '';\nif (aide === 'PNI') {\n  const f = BAREME.PNI.forfait_m2[type_travaux]?.[tranche];\n  if (f === undefined) return `Type de travaux inconnu pour PNI : ${type_travaux}.`;\n  if (!surface_m2) return 'Surface manquante : la demander à l’usager.';\n  const s = BAREME.PNI.plafond_m2 ? Math.min(surface_m2, BAREME.PNI.plafond_m2) : surface_m2;\n  montant = f * s;\n  detail = `${f} €/m² × ${s} m²`;\n} else {\n  const f = BAREME.PNC.forfait[type_travaux]?.[tranche];\n  if (f === undefined) return `Équipement inconnu pour PNC : ${type_travaux}.`;\n  montant = f;\n  detail = `forfait ${type_travaux}, tranche ${tranche}`;\n}\nlet ecrete = false;\nconst pct = BAREME.ecretement_pct[tranche];\nif (montant_travaux_ttc && pct) {\n  const max = Math.round(montant_travaux_ttc * pct / 100);\n  if (montant > max) { montant = max; ecrete = true; }\n}\nreturn JSON.stringify({ aide, tranche, type_travaux, montant_eur: montant, detail, ecretement_applique: ecrete });",
+        "specifyInputSchema": true,
+        "jsonSchemaExample": "{\n  \"aide\": \"PNI\",\n  \"tranche\": \"Sauge\",\n  \"type_travaux\": \"combles\",\n  \"surface_m2\": 90,\n  \"montant_travaux_ttc\": 6000\n}"
+      },
+      "id": "04667e69-9a59-4530-a87b-ec54cba4bed0",
+      "name": "calculer_prime",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        512,
+        368
+      ],
+      "id": "482fed6f-3504-4f39-b92e-c558c01bae9a",
+      "name": "Mistral Cloud Chat Model",
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "7TP3C15DWCgbV234",
+          "name": "Mistral Formation RAG"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "Agent Nova Rénov",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mémoire": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agent Nova Rénov",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "rechercher_documents": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Nova Rénov",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "interroger_dossiers": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Nova Rénov",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "calculer_prime": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent Nova Rénov",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Cloud Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent Nova Rénov",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a8a9dd6a-e3f2-485e-84a4-901c20ce7aa9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6a02c722c89b3ce92f820b27c2598832223eee7b2f064bc4c03f72533f6d0259"
+  },
+  "nodeGroups": [],
+  "id": "UThBeKiJlGhgdxQu",
+  "tags": []
+}

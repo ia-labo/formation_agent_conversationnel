@@ -1,0 +1,717 @@
+{
+  "name": "Formation Agent IA - 1.2 - RAG amélioré",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "RAG v2 · Ajouter un document",
+        "formDescription": "Un ou plusieurs documents (HTML ou PDF). Statut, date et titre s'appliquent à tous les fichiers de l'envoi. Les HTML sont convertis en Markdown avant indexation ; les autres formats sont ignorés.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Documents",
+              "fieldType": "file",
+              "fieldName": "data",
+              "acceptFileTypes": ".pdf,.docx,.txt,.md,.csv,.json,.html",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Statut",
+              "fieldType": "dropdown",
+              "fieldName": "statut",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "en vigueur"
+                  },
+                  {
+                    "option": "archivé"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Date du document",
+              "fieldType": "date",
+              "fieldName": "date_document",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Titre / référence",
+              "fieldName": "titre",
+              "placeholder": "ex. Règlement Prime Nova Isolation 2026"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "buttonLabel": "Indexer"
+        }
+      },
+      "id": "ac786605-1f07-410a-b4f6-7610f0d8c254",
+      "name": "Upload document",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        160,
+        208
+      ],
+      "webhookId": "1f994e82-098d-4ede-af30-bf91e22ed945"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ialab_rag_v2"
+        }
+      },
+      "id": "0fe05763-d9b1-435c-8837-09d9d2d6f335",
+      "name": "Insert into vector store v2",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1120,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "09dc083d-e768-4e73-9480-924fa84bc426",
+      "name": "Mistral Embeddings (ingest)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        928,
+        672
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fichier",
+                "value": "={{ $('Un item par fichier').item.json.fichier }}"
+              },
+              {
+                "name": "titre",
+                "value": "={{ $('Un item par fichier').item.json.titre }}"
+              },
+              {
+                "name": "statut",
+                "value": "={{ $('Un item par fichier').item.json.statut }}"
+              },
+              {
+                "name": "date_document",
+                "value": "={{ $('Un item par fichier').item.json.date_document }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "e42a0450-10d2-4f66-aeb6-a1361038843c",
+      "name": "Load + metadata",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        672
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 800,
+        "chunkOverlap": 150,
+        "options": {
+          "splitCode": "markdown"
+        }
+      },
+      "id": "d2a1b9f2-9cac-432f-98b9-a41961383bbd",
+      "name": "Chunker (structure-aware)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q",
+              "name": "question",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "s",
+              "name": "sessionId",
+              "value": "={{ $json.sessionId || \"default\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "475ba0f5-0997-405a-a879-205a4d261b95",
+      "name": "Normalize question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question : {{ $json.question }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Tu réécris une question pour une recherche documentaire.\n- Si la question contient un sigle ou une abréviation, développe-le en gardant aussi le sigle (ex. PNI → Prime Nova Isolation). Sinon, n'ajoute aucun sigle.\n- Ajoute 2 à 3 synonymes des termes clés de la question, sans introduire de nouveau sujet.\n- Conserve tels quels les codes, numéros et références.\nRéponds uniquement par la question réécrite, sur une ligne, sans commentaire."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "56eb3deb-9ef1-4528-a1ef-d006578a3fec",
+      "name": "Query expansion",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        688,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "model": "mistral-small-latest",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "364a7ae8-e88c-4f62-aa09-6b4c7fb50e66",
+      "name": "Mistral (rewrite)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        768,
+        1520
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question de l'utilisateur : {{ $('Normalize question').item.json.question }}\nRequête de recherche suggérée : {{ $json.text }}",
+        "options": {
+          "systemMessage": "Tu es un assistant documentaire. Tu réponds uniquement à partir des passages renvoyés par l'outil knowledge_base.\n\nMéthode :\n1. Appelle knowledge_base avec la requête de recherche suggérée. Si les passages ne suffisent pas, rappelle-le une fois avec une autre formulation (sigle seul, ou terme exact).\n2. Règles de réponse :\n   - Réponds uniquement à partir des passages. N'invente rien.\n   - Cite tes sources entre crochets : [fichier ou titre, date].\n   - Si deux passages se contredisent, privilégie le statut « en vigueur » puis la date_document la plus récente, et signale l'écart.\n   - Si aucun passage ne répond, dis-le clairement : « Je ne trouve pas cette information dans les documents. »\n3. Réponds dans la langue de la question, de façon concise.",
+          "maxIterations": 5,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "bd576074-c6fa-483f-a52c-6dabd7f809d1",
+      "name": "RAG Agent v2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "model": "mistral-small-latest",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "82aa1e42-a617-47fd-adae-7e0793babd49",
+      "name": "Mistral Chat (T=0)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        1520
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Normalize question').item.json.sessionId }}"
+      },
+      "id": "c2136c25-2a66-473b-820d-777e814839b5",
+      "name": "Conversation memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1184,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Recherche sémantique dans les documents indexés. Renvoie des passages avec leurs métadonnées (fichier, titre, statut, date_document). À appeler avant toute réponse.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ialab_rag_v2"
+        },
+        "topK": 8
+      },
+      "id": "fee890a0-b432-4d5c-aeff-594889aec47b",
+      "name": "knowledge_base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1312,
+        1520
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5d704a29-181b-4994-b214-908d29310e4a",
+      "name": "Mistral Embeddings (query)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsMistralCloud",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        1728
+      ],
+      "credentials": {
+        "mistralCloudApi": {
+          "id": "XBy8bcxElssw61MV",
+          "name": "Mistral Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "html": "={{ $json.html }}",
+        "destinationKey": "markdown",
+        "options": {
+          "ignore": "script,style,nav,footer,header,noscript,iframe,form",
+          "maxConsecutiveNewlines": 2
+        }
+      },
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [
+        1136,
+        112
+      ],
+      "id": "292613aa-5e78-40a3-b8f8-43ba5ebf3520",
+      "name": "HTML to Markdown"
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "destinationKey": "html",
+        "options": {}
+      },
+      "id": "0bbaf68f-bd05-4886-a928-421bc2e0a74f",
+      "name": "Extract HTML text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "markdown",
+        "options": {
+          "fileName": "={{ $('Un item par fichier').item.json.fichier.replace(/\\.html?$/i, '.md') }}"
+        }
+      },
+      "id": "afba3c78-05ef-4bef-a327-ba644609fc09",
+      "name": "Markdown to file",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "9acc57d3-7fb7-4249-952e-929a5cc20c16",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "html",
+                    "leftValue": "={{ $binary.data.fileExtension }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "html"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "HTML"
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "pdf",
+                    "leftValue": "={{ $binary.data.fileExtension }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "pdf"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "PDF"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Autre format"
+        }
+      },
+      "id": "494491ea-6035-41de-9fe3-e48628b151df",
+      "name": "Type de fichier",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        560,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w",
+              "name": "warning",
+              "type": "string",
+              "value": "={{ 'Fichier « ' + $binary.data.fileName + ' » ignoré : seuls les HTML et PDF sont indexés.' }}"
+            },
+            {
+              "id": "f",
+              "name": "fichier",
+              "type": "string",
+              "value": "={{ $binary.data.fileName }}"
+            },
+            {
+              "id": "e",
+              "name": "extension",
+              "type": "string",
+              "value": "={{ $binary.data.fileExtension }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "93603ba2-1100-48e6-a9e6-db45451a0359",
+      "name": "⚠️ Format non pris en charge",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        688,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Le formulaire met tous les fichiers dans un seul item (data_0, data_1…) :\n// on crée un item par fichier, toujours sous la clé binaire « data ».\nconst out = [];\n$input.all().forEach((item, i) => {\n  for (const bin of Object.values(item.binary || {})) {\n    out.push({\n      json: {\n        statut: item.json.statut,\n        date_document: item.json.date_document,\n        titre: item.json.titre || '',\n        fichier: bin.fileName,\n      },\n      binary: { data: bin },\n      pairedItem: { item: i },\n    });\n  }\n});\nreturn out;"
+      },
+      "id": "d81d845f-2ce6-43d7-b90f-65df6a976734",
+      "name": "Un item par fichier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Mistral Embeddings (ingest)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load + metadata": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chunker (structure-aware)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Load + metadata",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize question": {
+      "main": [
+        [
+          {
+            "node": "Query expansion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query expansion": {
+      "main": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral (rewrite)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Query expansion",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Chat (T=0)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "knowledge_base": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent v2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mistral Embeddings (query)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "knowledge_base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract HTML text": {
+      "main": [
+        [
+          {
+            "node": "HTML to Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown to file": {
+      "main": [
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML to Markdown": {
+      "main": [
+        [
+          {
+            "node": "Markdown to file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Normalize question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Type de fichier": {
+      "main": [
+        [
+          {
+            "node": "Extract HTML text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insert into vector store v2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "⚠️ Format non pris en charge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload document": {
+      "main": [
+        [
+          {
+            "node": "Un item par fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item par fichier": {
+      "main": [
+        [
+          {
+            "node": "Type de fichier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "e232659f-6099-460d-9650-104c18d60ec1",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "6a02c722c89b3ce92f820b27c2598832223eee7b2f064bc4c03f72533f6d0259"
+  },
+  "nodeGroups": [],
+  "id": "nhsji06XGI5ZbFkV",
+  "tags": []
+}
