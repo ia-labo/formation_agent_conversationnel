@@ -1,0 +1,136 @@
+{
+  "name": "Formation Agent IA - 3.1 - Requêteur Text-to-SQL",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6d247acb-e155-4ca8-9505-443bfb713c38",
+      "name": "Étape 1 · Découvrir la base",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT table_name, column_name, data_type\nFROM information_schema.columns\nWHERE table_schema = 'nova'\nORDER BY table_name, ordinal_position;",
+        "options": {}
+      },
+      "id": "fdeefc54-cc77-4f6d-b92b-4fbf128e8605",
+      "name": "Schéma (tables, colonnes, types)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        528,
+        80
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "KMMGVkmXEBDklf16",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM dossiers LIMIT 5;",
+        "options": {}
+      },
+      "id": "8a0c2f8c-a942-4d37-b0bb-1303c77d9d36",
+      "name": "Aperçu : 5 dossiers",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        528,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "KMMGVkmXEBDklf16",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT 'statut' AS colonne, statut AS valeur, COUNT(*) AS nb FROM dossiers GROUP BY statut\nUNION ALL\nSELECT 'tranche', tranche, COUNT(*) FROM dossiers GROUP BY tranche\nORDER BY colonne, nb DESC;",
+        "options": {}
+      },
+      "id": "4cf5069b-5e39-4fb2-bd35-f1c7f9f1147e",
+      "name": "Valeurs de statut et de tranche",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        528,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "KMMGVkmXEBDklf16",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Étape 1 · Découvrir la base (10 min)\nCliquer sur **Execute workflow** depuis ce déclencheur, puis lire les 3 résultats : schéma, 5 lignes, valeurs de statut et de tranche.\nRepérer le format des dates.",
+        "height": 544,
+        "width": 448,
+        "color": 4
+      },
+      "id": "d15b6dab-f12a-42cc-8285-9d63d5e10fbf",
+      "name": "Sticky Note bcd9cc62",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        208,
+        -16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Étape 1 · Découvrir la base": {
+      "main": [
+        [
+          {
+            "node": "Schéma (tables, colonnes, types)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aperçu : 5 dossiers",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Valeurs de statut et de tranche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "9f8fc653-b57e-430f-8b79-0e21ed7fcd0d",
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6a02c722c89b3ce92f820b27c2598832223eee7b2f064bc4c03f72533f6d0259"
+  },
+  "nodeGroups": [],
+  "id": "4kWUDPGD1NOgt3Mx",
+  "tags": []
+}
